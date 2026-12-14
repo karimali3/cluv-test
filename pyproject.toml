@@ -7,14 +7,32 @@ authors = [
     { name = "Karim Ali", email = "kali2@ualberta.ca" }
 ]
 requires-python = ">=3.11"
-dependencies = []
+# torch / numpy come from the Alliance wheelhouse (offline, no PyPI). The CUDA
+# build of torch is paired with the cuda/13.2 module loaded in the job script.
+dependencies = [
+    "torch>=2.14",
+    "numpy>=2.0",
+]
 
 [project.scripts]
 cluv-test = "cluv_test:main"
+mnist-train = "cluv_test.mnist_classifier:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# On Alliance/Vulcan clusters compute nodes have no internet. Resolve torch and
+# numpy from the CVMFS wheelhouse instead of PyPI. These paths mirror the
+# cluster-injected PIP_CONFIG_FILE (find-links) so `uv sync` / `uv run` work
+# offline the same way `pip install` does.
+[tool.uv]
+find-links = [
+    "/cvmfs/soft.computecanada.ca/custom/python/wheelhouse/gentoo2023/x86-64-v4",
+    "/cvmfs/soft.computecanada.ca/custom/python/wheelhouse/gentoo2023/x86-64-v3",
+    "/cvmfs/soft.computecanada.ca/custom/python/wheelhouse/gentoo2023/generic",
+    "/cvmfs/soft.computecanada.ca/custom/python/wheelhouse/generic",
+]
 
 [tool.cluv]
 # All variables below can be overridden per cluster (except data_source).
